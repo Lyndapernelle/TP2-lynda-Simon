@@ -147,6 +147,29 @@ def rechercher_nom(conn, pNom,id_collectionneur):
         resultat = curseur.fetchall()
         return resultat 
 
+def collection_recherche(conn, nom_carte, id_collectionneur):
+    with conn.get_curseur() as curseur: 
+        try:      
+            curseur.execute("SELECT ci.id, ci.`condition`, ci.cost, ci.status, ci.added_date, "
+                "ci.photo, ci.id_collectionneur, pc.name, pc.set_num, pc.types, pc.rarity "
+                "FROM collection_items ci "
+                "JOIN collectionneurs c ON c.id = ci.id_collectionneur "
+                "JOIN pokemon_card pc ON pc.id = ci.card_id "
+                "WHERE c.id = %(id)s "
+                "AND pc.name LIKE %(carte)s "
+                "ORDER BY ci.added_date DESC",
+                {
+                    'id': id_collectionneur,
+                    'carte' : '%'+nom_carte+'%'
+                }
+            )
+        except Exception:
+            abort(500,"Le serveur a rencontré une erreur.")
+        resultat = curseur.fetchall()
+        return resultat 
+
+         
+
 def afficher_detail(conn,id):
     with conn.get_curseur() as curseur:
         try:
@@ -413,27 +436,3 @@ def ajouterOffre(conn, id_item, id_collectionneur, montant):
             )
         except Exception:
             abort(500,"Le serveur a rencontré une erreur")
-
-def collection_recherche(conn, nom_carte, courriel_utilisateur):
-    with conn.get_curseur() as curseur: 
-        try:      
-            curseur.execute("SELECT ci.id, ci.`condition`, ci.cost, ci.status, ci.added_date, ci.photo, c.courriel "
-                "pc.name, pc.set_num, pc.types, pc.rarity "
-                "FROM collection_items ci "
-                "JOIN collectionneurs c ON c.id = ci.id_collectionneur "
-                "JOIN pokemon_card pc ON pc.id = ci.card_id "
-                "WHERE c.courriel = %(courriel)s ORDER BY ci.added_date DESC "
-                "AND pc.name LIKE %(carte)s "
-                "ORDER BY ci.added_date DESC",
-                {
-                    'courriel': courriel_utilisateur,
-                    'carte' : f'%{nom_carte}%'
-                }
-            )
-            resultat = curseur.fetchall()
-            return resultat
-        except Exception:
-            return jsonify({
-                    "error": True,
-                    "message": "Une erreur serveur est survenue."
-             }), 500       

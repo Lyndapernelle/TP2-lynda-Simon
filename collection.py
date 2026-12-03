@@ -15,7 +15,7 @@ from config import Config
 bp_collection= Blueprint('collection', __name__)
 chemin_import = os.path.join(bp_collection.root_path, *["static", "image", "imports"])
 
-@bp_collection.route('/page_collection', methods=["GET", "POST"])
+@bp_collection.route('/page_collection', methods=["GET"])
 def page_de_collection():
     if not 'courriel' in session:
         abort(401,"Vous devez être connecté pour accèder à cette page.")

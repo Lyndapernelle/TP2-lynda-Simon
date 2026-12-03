@@ -1,32 +1,28 @@
 {% extends "_base.jinja" %}
 
 {% block scripts %}
-    <script defer="defer"
-        src="/static/js/utils-ajax.js"></script>
-    <script defer="defer"
-        src="/static/js/recherche_carte.js"></script>
+    <script defer="defer" src="/static/js/utils-ajax.js"></script>
+    <script defer="defer" src="/static/js/recherche-collection.js"></script>
 {% endblock %}
 
 {% block contenu %}
-
-    {%if lesPokemons|length == 0%}
-        <div class="text-center">
-            <img src="../static/image/iconeVide.png" alt= "Collection Vide" class="w-25"/>
-            <p class ="fs-2 fw-bold mt-3"> La collection est vide 🥀</p>
-            <p class="fs-5 mt-4">Ajouter des cartes pour démarrer votre collection </p>
-        </div>
-    {% else %}
-        <div class="d-flex justify-content-center">
-            <form id="formRecherche" class="mt-4" action="/api/page_collection">
-                <label class="form-label" for="recherche_carte">Rechercher une carte: </label>
-                <div class="d-flex gap-2">
-                    <input id="recherche_carte" name="nom_carte" class="form-control" placeholder="Rechercher une carte...">
-                    <p class="text-danger" id="msg_erreur_carte"></p>
-                    <button type="submit" onclick="charger_collection" id="btnRecherche_collection" class="btn btn-primary">Recherche</button>
-                </div>
-            </form>
-        </div>
-        <div class="d-flex flex-wrap gap-3 justify-content-center mt-5">
+    <div class="row align-items-center justify-content-center mt-4">
+        <form class="d-flex justify-content-center mt-4 col-md-4 align-items-center position-relative" method='GET' id='form_recherche_collection'>
+            <label class="form-label me-3" for="nom_carte">Rechercher une carte: </label>
+            <div class="d-flex gap-2">
+                <input id="nom_carte" name="nom_carte" class="form-control" placeholder="Rechercher une carte...">
+                <p class="text-danger" id="msg_erreur_carte"></p>
+            </div>
+        </form>
+    </div>
+    <div class="d-flex flex-wrap gap-3 justify-content-center mt-5" id="liste-carte">
+        {%if lesPokemons|length == 0%}
+            <div class="text-center">
+                <img src="../static/image/iconeVide.png" alt= "Collection Vide" class="w-25"/>
+                <p class ="fs-2 fw-bold mt-3"> La collection est vide 🥀</p>
+                <p class="fs-5 mt-4">Ajouter des cartes pour démarrer votre collection </p>
+            </div>
+        {% else %}
             {% for ligne in lesPokemons %}
                 <div class="card" style="width: 15rem;">
                     <img src="{{ligne['photo']}}" class="card-img-top p-2" alt="Image Pokemon">
@@ -60,6 +56,6 @@
                     </ul>
                 </div>
             {% endfor %}
-        </div>
-    {% endif %}
+        {% endif %}
+    </div>
 {% endblock %}
