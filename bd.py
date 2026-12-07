@@ -3,6 +3,7 @@ Connexion à la BD
 """
 
 import types
+import os
 import contextlib
 import mysql.connector
 from config import Config
@@ -15,10 +16,10 @@ config = Config
 def creer_connexion():
     """Pour créer une connexion à la BD"""
     conn = mysql.connector.connect(
-        user=config.DB_USER,
-        password=config.DB_PASSWORD,
-        host=config.DB_HOST,
-        database=config.DB_DATABASE,
+        user=os.getenv('MARIADB_USER'),
+        password=os.getenv('MARIADB_PASSWORD'),
+        host=os.getenv('DB_HOST'),
+        database=os.getenv('MARIADB_DATABASE'),
         raise_on_warnings=True,
     )
 

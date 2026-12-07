@@ -3,7 +3,7 @@ from flask.logging import create_logger
 import mysql.connector
 from mysql.connector import Error
 import bd
-import uuid
+import dotenv
 from werkzeug.utils import secure_filename
 
 import re
@@ -14,6 +14,9 @@ from collection import bp_collection
 from comptes import bp_comptes
 from api import bp_api
 config = Config()
+
+if not os.getenv('MARIADB_USER'):
+    dotenv.load_dotenv('.env')
 app = Flask(__name__)
 logger = create_logger(app)
 
