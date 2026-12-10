@@ -26,7 +26,7 @@ async function rechercher(evenement) {
     }
     else{
         controleur = new AbortController()
-
+        ajouterElementAuTableau(nom_pokemon.value)
         const parametres = {
         "nom_pokemon": achercher,
         }
@@ -88,17 +88,17 @@ async function afficher_suggestion() {
         const liste = document.createElement('ul')
         suggestions.textContent = '';
         if (resultat.pokemon.length===0) {
-            const messsage='Aucun résultat  🥀';
-            const li = document.createElement('li')
-            li.textContent = messsage;
-            li.addEventListener('click',() => { nom_pokemon.value = ""; rechercher();})
-            liste.append(li);
+            return;
         }
         else{
              resultat.pokemon.forEach(pokemon => {
             const suggestion = document.createElement('li');
             suggestion.textContent = pokemon.name;
-            suggestion.addEventListener('click',() => { nom_pokemon.value = pokemon.name; rechercher();})
+            suggestion.addEventListener('click',() => { 
+                nom_pokemon.value = pokemon.name; 
+                rechercher();
+                ajouterElementAuTableau(nom_pokemon.value);
+            })
             liste.append(suggestion);
         });
         }
@@ -118,10 +118,57 @@ async function afficher_suggestion() {
 }
 
 
+ function getTableauDeLocalStorage() {
+    const tableau = localStorage.getItem('Pokemons suggérés')
+    return tableau ? JSON.parse(tableau) : []
+}
+
+
+function ajouterElementAuTableau(nouvelElement) {
+
+    let tableauEnregistre = getTableauDeLocalStorage()
+
+    const existeDeja = tableauEnregistre.some(el => el === nouvelElement)
+    if (!existeDeja) 
+        tableauEnregistre.push(nouvelElement)
+
+    localStorage.setItem('Pokemons suggérés', JSON.stringify(tableauEnregistre))
+}
+
+
+function afficherLocalStorage(){
+    const pokemon = getTableauDeLocalStorage()
+
+    suggestions.replaceChildren()
+    const ul = document.createElement('ul')
+    suggestions.append(ul)
+    suggestions.classList.add('afficher')
+    
+
+    for (const p of pokemon){
+        const li = document.createElement('li')
+        li.textContent = p
+        ul.append(li)
+    }
+
+    ul.addEventListener('click', e => {
+        nom_pokemon.value = e.target.innerText
+        suggestions.replaceChildren()
+        suggestions.classList.remove('afficher')
+        rechercher();
+    })
+    
+    document.addEventListener('click', gererClickFenetre)
+
+}
+
+
+
 function initialisation() {
   liste_pokemon = document.getElementById('liste-pokemon')
   nom_pokemon = document.getElementById('nom_pokemon');
   suggestions = document.getElementById('div-suggestions');
+  nom_pokemon.addEventListener("focus",afficherLocalStorage);
   document.getElementById("nom_pokemon").addEventListener("input", afficher_suggestion);
   document.getElementById("form_recherche").addEventListener("submit", rechercher);
 }
