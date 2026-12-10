@@ -27,20 +27,22 @@ app.register_blueprint(bp_comptes, url_prefix='/compte')
 app.register_blueprint(bp_api, url_prefix="/api")
 
 @app.route('/',)
-def index():
-    if 'courriel' in session:
+def index():   
+    if 'courriel' not in session or session['courriel'] == 'invite@garneau.ca' :    
+        flash('Veuillez vous connecter pour avoir accès à toutes les fonctionnalités.','erreur')
+        session['courriel'] = 'invite@garneau.ca'
+        session['id'] = 1
+        with bd.creer_connexion() as conn:
+            pokemon = bd.accueil_invite(conn=conn)
+            return render_template("menu/index.jinja", lesPokemons = pokemon, statut='')
+    else:
         session.permanent = True
         statut = request.args.get('statut', default='').strip()
         if statut not in ('', 'disponible', 'recherchée'):
             abort(400, "statut invalide")
         with bd.creer_connexion() as conn:
-           pokemon = bd.affiche_carte_accueil(conn=conn,statut =statut,id_collectionneur=session['id'])
+            pokemon = bd.affiche_carte_accueil(conn=conn,statut =statut,id_collectionneur=session['id'])
         return render_template("menu/index.jinja", lesPokemons = pokemon, statut= statut)
-    else:    
-        flash('Veuillez vous connecter pour avoir accès à toutes les fonctionnalités.','erreur')
-        with bd.creer_connexion() as conn:
-            pokemon = bd.accueil_invite(conn=conn)
-            return render_template("menu/index.jinja", lesPokemons = pokemon, statut='')
    
 
 @app.route('/Deconnecter')

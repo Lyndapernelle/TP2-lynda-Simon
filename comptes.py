@@ -75,7 +75,7 @@ def connexion():
              
 @bp_comptes.route('/creer', methods=["POST", "GET"])
 def creer():
-    if not 'courriel' in session:
+    if 'courriel' not in session or session['courriel'] == 'invite@garneau.ca' :
         abort(401,"")
     elif session['courriel'] != 'admin@garneau.ca':
         abort(403,"")
@@ -130,7 +130,7 @@ def creer():
                                                            courriel = courriel)
 @bp_comptes.route('/liste_utilisateur')
 def lister_utilisateur():
-    if not 'courriel' in session:
+    if 'courriel' not in session or session['courriel'] == 'invite@garneau.ca' :
         abort(401,"")
     elif session['courriel'] != 'admin@garneau.ca':
         abort(403,"")

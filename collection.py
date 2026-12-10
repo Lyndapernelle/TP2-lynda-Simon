@@ -17,7 +17,7 @@ chemin_import = os.path.join(bp_collection.root_path, *["static", "image", "impo
 
 @bp_collection.route('/page_collection', methods=["GET"])
 def page_de_collection():
-    if not 'courriel' in session:
+    if 'courriel' not in session or session['courriel'] == 'invite@garneau.ca' :
         abort(401,"Vous devez être connecté pour accèder à cette page.")
     with bd.creer_connexion() as conn:
         pokemon = bd.affiche_carte_collection(conn=conn,id_collectionneur = session['id'])
@@ -25,7 +25,7 @@ def page_de_collection():
 
 @bp_collection.route('/recherche',methods=["GET"])
 def recherche():
-    if not 'courriel' in session:
+    if 'courriel' not in session or session['courriel'] == 'invite@garneau.ca' :
         abort(401,"")
     pNom = request.args.get('nom_pokemon', default='').strip()
     pNumero = request.args.get('numero',type=int)
@@ -49,7 +49,7 @@ def recherche():
 
 @bp_collection.route('/ajout_carte/<string:pokemon_id>', methods=["POST","GET"])
 def ajouter(pokemon_id):
-    if not 'courriel' in session:
+    if 'courriel' not in session or session['courriel'] == 'invite@garneau.ca' :
         abort(401,"")
     if request.method == "GET":
         with bd.creer_connexion() as conn:
@@ -110,7 +110,7 @@ def ajouter(pokemon_id):
 
 @bp_collection.route('/modif_carte/<int:coll_id>', methods=["POST","GET"])
 def modifier_carte(coll_id):
-    if not 'courriel' in session:
+    if 'courriel' not in session or session['courriel'] == 'invite@garneau.ca' :
         abort(401,"")
     elif request.method == "GET":
         with bd.creer_connexion() as conn:
@@ -190,7 +190,7 @@ def accepter_offre(offre_id):
 
 @bp_collection.route('/liste_offre')
 def lister_offre():
-    if not 'courriel' in session:
+    if 'courriel' not in session or session['courriel'] == 'invite@garneau.ca' :
         abort(401,"")
     else:
         with bd.creer_connexion() as conn:
@@ -228,7 +228,7 @@ def ajout_offre(id_item):
 
 @bp_collection.route('/repondre_offre/<int:offre_id>', methods = ["POST", "GET"])
 def repondre_offre(offre_id):
-    if not 'courriel' in session:
+    if 'courriel' not in session or session['courriel'] == 'invite@garneau.ca' :
         abort(401,"")  
     elif  request.method == "POST":
         reponse = request.form.get('reponse')

@@ -20,7 +20,7 @@
                 </a>
                 <div class="d-flex gap-2">
                       
-                    {% if 'courriel' in session%}      
+                    {% if session['courriel'] !=  'invite@garneau.ca'%}      
                         <a class="btn btn-warning rounded-pill px-3" href="/collection/recherche">
                                 Ajouter une carte
                         </a>

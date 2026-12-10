@@ -2,6 +2,7 @@
 
 {% block scripts %}
     <script defer="defer" src="/static/js/utils-ajax.js"></script>
+    <script defer="defer" src="/static/js/utilitaires.js"></script>
     <script defer="defer" src="/static/js/recherche-accueil.js"></script>
 {% endblock %}
 
@@ -11,9 +12,9 @@
         <form class="d-flex justify-content-center mt-4 col-md-4 align-items-center position-relative" method = 'GET' id='form_recherche'>
             <label for="nom_pokemon" class="form-label me-3">Nom du Pokemon :</label>
             <input type="text" name="nom_pokemon" id="nom_pokemon" class="form-control w-50 bg-white border border-2 border-primary rounded-3"/>
-            <div id="div-suggestions" class="suggestions"></div>
         </form>
-        {% if 'courriel' in session%}  
+        <div id="div-suggestions" class="suggestions"></div>
+        {% if session['courriel'] !=  'invite@garneau.ca'%}  
             <form method="GET" class="d-flex justify-content-center mt-4 col-md-4"  action="{{ url_for('index') }}">
                 <select name="statut" class="form-select w-auto me-4 bg-white border border-2 border-primary rounded-3">
                     <option value="">Tous les statuts</option>
@@ -63,7 +64,7 @@
                         <form method="GET" class="mt-3" action="{{ url_for('collection.afficher_detail',coll_id = ligne["id"]) }}">
                             <button type="submit" class="btn btn-primary btn-sm mt-1 mb-1 rounded-pill">Afficher les détails</button>
                         </form>
-                        {% if (session["courriel"] == 'admin@garneau.ca' or session['id'] != ligne["id_collectionneur"]) and ligne["status"] == 'disponible'%}
+                        {% if (session['courriel'] !=  'invite@garneau.ca' and session['id'] != ligne["id_collectionneur"]) and ligne["status"] == 'disponible'%}
                             <form method="GET" class="mt-3" action="{{url_for('collection.ajout_offre', id_item = ligne['id']) }}">
                                 <button type="submit" class="btn btn-primary btn-sm mt-1 mb-1 rounded-pill">Faire une offre pour la carte</button> 
                             </form>
