@@ -7,6 +7,7 @@ let suggestions = null;
 function gererClickFenetre(evenement){
     if (!nom_pokemon.contains(evenement.target)) {
         suggestions.textContent = "";
+        suggestions.classList.remove("afficher");
     }
 }
 
@@ -84,20 +85,26 @@ async function afficher_suggestion() {
         parametres, 
         controleur     
         );
-        
+        const liste = document.createElement('ul')
         suggestions.textContent = '';
         if (resultat.pokemon.length===0) {
             const messsage='Aucun résultat  🥀';
-            suggestions.textContent = messsage;
-            return;
+            const li = document.createElement('li')
+            li.textContent = messsage;
+            li.addEventListener('click',() => { nom_pokemon.value = ""; rechercher();})
+            liste.append(li);
         }
-
-        resultat.pokemon.forEach(pokemon => {
-            const suggestion = document.createElement('div');
+        else{
+             resultat.pokemon.forEach(pokemon => {
+            const suggestion = document.createElement('li');
             suggestion.textContent = pokemon.name;
             suggestion.addEventListener('click',() => { nom_pokemon.value = pokemon.name; rechercher();})
-            suggestions.append(suggestion);
+            liste.append(suggestion);
         });
+        }
+       
+        suggestions.append(liste);
+        suggestions.classList.add('afficher');
     } catch (err) {
         if (err.name === "AbortError") {
             console.log("Une requête Ajax a été annulée")
