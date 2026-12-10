@@ -1,6 +1,6 @@
 SET SQL_MODE="NO_AUTO_VALUE_ON_ZERO";
 
-USE `tp`
+USE `tp`;
 
 CREATE OR REPLACE TABLE pokemon_card (
     `id` varchar(25) NOT NULL PRIMARY KEY,
@@ -43,6 +43,7 @@ CREATE TABLE `collectionneurs` (
   CONSTRAINT `uk_collectionneur_courriel` UNIQUE (`courriel`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
+
 -- vider le contenu de elements_collection avant d'ajouter la contrainte de clé étrangère.
 DELETE FROM `collection_items`;
 
@@ -50,7 +51,7 @@ DELETE FROM `collection_items`;
 ALTER TABLE `collection_items`
   ADD COLUMN `id_collectionneur` INT(10) UNSIGNED NOT NULL AFTER `id`,
   ADD CONSTRAINT `fk_elements_collectionneur` 
-    FOREIGN KEY (`id_collectionneur`) REFERENCES `collectionneurs` (`id`)
+    FOREIGN KEY (`id_collectionneur`) REFERENCES `collectionneurs` (`id`);
 
 CREATE TABLE `offres` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -64,3 +65,12 @@ CREATE TABLE `offres` (
   CONSTRAINT `fk_offres_element` FOREIGN KEY (`id_elem_collection`) REFERENCES `collection_items` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_offres_collectionneur` FOREIGN KEY (`id_collectionneur`) REFERENCES `collectionneurs` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+INSERT INTO collectionneurs (courriel, mot_de_passe, credit) 
+VALUES 
+    ('invite@garneau.ca',
+    '4f42378d53b50a1c73d9a57f1550540ea0c3c0d5ceaf671394f2d200d4f95eafdcd6ff816c08e4c4364dc3ccc8bcf5a29cb003f05ff3089df5c852dc30d8fd8c',
+    100),
+    ('admin@garneau.ca',
+    '4f42378d53b50a1c73d9a57f1550540ea0c3c0d5ceaf671394f2d200d4f95eafdcd6ff816c08e4c4364dc3ccc8bcf5a29cb003f05ff3089df5c852dc30d8fd8c',
+    100);
