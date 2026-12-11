@@ -67,6 +67,26 @@ def accueil_invite(conn,page=1):
         pokemon = curseur.fetchall()
         return pokemon
 
+def accueil_invite_actualiser(conn,page):
+    with conn.get_curseur() as curseur:
+        try:
+            curseur.execute(
+                "select ci.id, ci.card_id, ci.`condition`, ci.cost, ci.status, ci.photo, " +
+                "pc.name, pc.set_num, pc.types, pc.rarity " +
+                "FROM collection_items ci " +
+                "JOIN pokemon_card pc ON pc.id = ci.card_id " +
+                "WHERE ci.status like 'disponible' " +
+                "ORDER BY ci.added_date DESC " +
+                "limit %(limite)s",
+                {
+                    "limite": (3 + 3 *page)
+                }
+            )
+        except Exception:
+            abort(500,"Le serveur a rencontré une erreur.")
+        pokemon = curseur.fetchall()
+        return pokemon
+
 def affiche_carte_accueil(conn,statut,id_collectionneur, page=1):
     with conn.get_curseur() as curseur:
         try:
@@ -90,11 +110,33 @@ def affiche_carte_accueil(conn,statut,id_collectionneur, page=1):
         pokemon = curseur.fetchall()
         return pokemon
 
+def affiche_carte_accueil_actualiser(conn,statut,id_collectionneur, page):
+    with conn.get_curseur() as curseur:
+        try:
+            curseur.execute(
+            "SELECT ci.id,ci.id_collectionneur, ci.card_id, ci.`condition`, ci.cost, ci.status, ci.photo, pc.name, pc.set_num, pc.types, pc.rarity "
+            "FROM collection_items ci "
+            "JOIN pokemon_card pc ON pc.id = ci.card_id "
+            "WHERE (%(statut)s = '' OR ci.status = %(statut)s) " 
+            "AND (ci.id_collectionneur != %(id_collectionneur)s) "
+            "ORDER BY ci.added_date DESC "
+            "limit %(limite)s",
+            {
+                'statut': statut,
+                'id_collectionneur':id_collectionneur,
+                "limite": (3 + 3 *page)
+            }
+            )
+        except Exception:
+                abort(500,"Le serveur a rencontré une erreur.")
+        pokemon = curseur.fetchall()
+        return pokemon
+
 def get_offset(page):
     if page == 1:
         return 0
     else:
-        return 3 * page 
+        return 3 + 3 *page
 
 def get_limite(page):
     if page == 1:

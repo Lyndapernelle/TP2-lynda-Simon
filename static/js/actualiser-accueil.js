@@ -8,11 +8,15 @@ async function actualiser() {
         controleur2.abort();
     }
     try {
+        const parametres = {
+            "page" : page
+        }
+
         controleur2 = new AbortController();
         const resultat = await  envoyerRequeteAjax(
             "/api/accueil",
             "GET",
-            [], 
+            parametres, 
             controleur2     
             );
         liste_pokemons.textContent = '';
@@ -25,7 +29,6 @@ async function actualiser() {
             const carte  = creerCarte(pokemon,resultat.peut_faire_offre);
             liste_pokemons.append(carte);
         });
-        page = 1;
         
     } catch (err) {
         if (err.name === "AbortError") {

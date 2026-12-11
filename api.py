@@ -1,6 +1,5 @@
 
 from flask import Blueprint, jsonify, request, abort, render_template, session 
-from flask.logging import create_logger
 from asyncio import sleep
 from flask import Blueprint, jsonify, request,session
 from time import sleep
@@ -9,7 +8,6 @@ from werkzeug.exceptions import HTTPException
 import bd
 
 bp_api = Blueprint("api", __name__)
-logger = create_logger(bp_api)
 @bp_api.route('/recherche')
 def rechercher():
     peut_faire_offre = False
@@ -61,13 +59,14 @@ def valider_courriel():
 def lister_carte_accueil():
     pokemons = ''
     peut_faire_offre = False
+    page = request.args.get("page",type=int,default=1)
     with bd.creer_connexion() as conn:
         if ('courriel' in session and session["courriel"] != 'invite@garneau.ca') :  
             peut_faire_offre = True
-            pokemons = bd.affiche_carte_accueil(conn=conn,statut ='',id_collectionneur=session['id'])
+            pokemons = bd.affiche_carte_accueil_actualiser(conn=conn,statut ='',id_collectionneur=session['id'],page=page)
             
         else:
-            pokemons = bd.accueil_invite(conn=conn)
+            pokemons = bd.accueil_invite_actualiser(conn=conn,page=page)
     return jsonify({"pokemon":pokemons,
                     "peut_faire_offre":peut_faire_offre})
 
@@ -76,7 +75,7 @@ def lister_avec_page():
     pokemons = ''
     peut_faire_offre = False
     page = request.args.get("page",type=int,default=1)
-    
+
     with bd.creer_connexion() as conn:
         if ('courriel' in session and session["courriel"] != 'invite@garneau.ca') :  
             peut_faire_offre = True

@@ -2,7 +2,7 @@
 
 let liste_pokemon2 = null;
 let controleur3 = null;
-let page = 2;
+let page = 1;
 async function defiler() {
     if (controleur3 != null) {
         controleur3.abort();
@@ -10,6 +10,7 @@ async function defiler() {
 
     if (window.innerHeight + window.scrollY >= 0.95 * document.body.offsetHeight){
         try {
+            page++;
             controleur3 = new AbortController();
             const parametres = {
                 "page" : page
@@ -29,7 +30,6 @@ async function defiler() {
                 const carte  = creerCarte(pokemon,resultat.peut_faire_offre);
                 liste_pokemon2.append(carte);
             });
-            page++;
             
         } catch (err) {
             if (err.name === "AbortError") {
