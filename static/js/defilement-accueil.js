@@ -7,8 +7,12 @@ async function defiler() {
     if (controleur3 != null) {
         controleur3.abort();
     }
+    if (nom_pokemon.value.length >2){
+        return;
+    }
 
     if (window.innerHeight + window.scrollY >= 0.95 * document.body.offsetHeight){
+
         try {
             page++;
             controleur3 = new AbortController();

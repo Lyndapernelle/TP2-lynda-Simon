@@ -7,6 +7,9 @@ async function actualiser() {
     if (controleur2 != null) {
         controleur2.abort();
     }
+    if (nom_pokemon.value.length >2){
+        return;
+    }
     try {
         const parametres = {
             "page" : page
