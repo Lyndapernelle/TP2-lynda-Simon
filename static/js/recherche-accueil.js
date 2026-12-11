@@ -22,7 +22,7 @@ async function rechercher(evenement) {
     }
     suggestions.textContent=''
     if(achercher.length <3){
-        liste_pokemon.textContent = ''    
+        return;    
     }
     else{
         controleur = new AbortController()
@@ -171,6 +171,7 @@ function initialisation() {
   nom_pokemon.addEventListener("focus",afficherLocalStorage);
   document.getElementById("nom_pokemon").addEventListener("input", afficher_suggestion);
   document.getElementById("form_recherche").addEventListener("submit", rechercher);
+
 }
 
 window.addEventListener("load", initialisation);

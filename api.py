@@ -51,3 +51,16 @@ def valider_courriel():
         if resultat is not None:
             existe=True
     return jsonify(existe)
+
+@bp_api.route('/accueil')
+def liste_carte_accueil():
+    pokemons = ''
+    peut_faire_offre = False
+    with bd.creer_connexion() as conn:
+        if 'courriel' not in session or session['courriel'] == 'invite@garneau.ca' :  
+            peut_faire_offre = True
+            pokemons = bd.accueil_invite(conn=conn)
+        else:
+            pokemons = bd.affiche_carte_accueil(conn=conn,statut ='',id_collectionneur=session['id'])
+    return jsonify({"pokemon":pokemons,
+                    "peut_faire_offre":peut_faire_offre})
