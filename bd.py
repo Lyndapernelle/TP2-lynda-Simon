@@ -46,7 +46,7 @@ def get_curseur(self):
     finally:
         curseur.close()
 
-def accueil_invite(conn):
+def accueil_invite(conn,page=1):
     with conn.get_curseur() as curseur:
         try:
             curseur.execute(
@@ -56,12 +56,51 @@ def accueil_invite(conn):
                 "JOIN pokemon_card pc ON pc.id = ci.card_id " +
                 "WHERE ci.status like 'disponible' " +
                 "ORDER BY ci.added_date DESC " +
-                "limit 10"
+                "limit %(limite)s OFFSET %(offset)s",
+                {
+                    "limite": get_limite(page=page),
+                    "offset" : get_offset(page=page)
+                }
             )
         except Exception:
             abort(500,"Le serveur a rencontré une erreur.")
         pokemon = curseur.fetchall()
         return pokemon
+
+def affiche_carte_accueil(conn,statut,id_collectionneur, page=1):
+    with conn.get_curseur() as curseur:
+        try:
+            curseur.execute(
+            "SELECT ci.id,ci.id_collectionneur, ci.card_id, ci.`condition`, ci.cost, ci.status, ci.photo, pc.name, pc.set_num, pc.types, pc.rarity "
+            "FROM collection_items ci "
+            "JOIN pokemon_card pc ON pc.id = ci.card_id "
+            "WHERE (%(statut)s = '' OR ci.status = %(statut)s) " 
+            "AND (ci.id_collectionneur != %(id_collectionneur)s) "
+            "ORDER BY ci.added_date DESC "
+            "limit %(limite)s OFFSET %(offset)s",
+            {
+                'statut': statut,
+                'id_collectionneur':id_collectionneur,
+                "limite": get_limite(page=page),
+                "offset" : get_offset(page=page)
+            }
+            )
+        except Exception:
+                abort(500,"Le serveur a rencontré une erreur.")
+        pokemon = curseur.fetchall()
+        return pokemon
+
+def get_offset(page):
+    if page == 1:
+        return 0
+    else:
+        return 3 * page 
+
+def get_limite(page):
+    if page == 1:
+        return 6
+    else:
+        return 3
 
 def affiche_carte_collection(conn,id_collectionneur):
     with conn.get_curseur() as curseur:
@@ -82,25 +121,6 @@ def affiche_carte_collection(conn,id_collectionneur):
         return pokemon
 
 
-def affiche_carte_accueil(conn,statut,id_collectionneur):
-    with conn.get_curseur() as curseur:
-        try:
-            curseur.execute(
-            "SELECT ci.id,ci.id_collectionneur, ci.card_id, ci.`condition`, ci.cost, ci.status, ci.photo, pc.name, pc.set_num, pc.types, pc.rarity "
-            "FROM collection_items ci "
-            "JOIN pokemon_card pc ON pc.id = ci.card_id "
-            "WHERE (%(statut)s = '' OR ci.status = %(statut)s) " 
-            "AND (ci.id_collectionneur != %(id_collectionneur)s) "
-            "ORDER BY ci.added_date DESC",
-            {
-                'statut': statut,
-                'id_collectionneur':id_collectionneur
-            }
-            )
-        except Exception:
-                abort(500,"Le serveur a rencontré une erreur.")
-        pokemon = curseur.fetchall()
-        return pokemon
 def rechercher(conn, pNom, pNumero, pType, pRarete, pSuperType):
       with conn.get_curseur() as curseur:
                 try:

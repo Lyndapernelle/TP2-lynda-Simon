@@ -4,11 +4,11 @@ let liste_pokemons = null;
 let controleur2 = null;
 
 async function actualiser() {
-    if(controleur2 !== null){
-        controleur2 = new AbortController();
+    if (controleur2 != null) {
+        controleur2.abort();
     }
-
     try {
+        controleur2 = new AbortController();
         const resultat = await  envoyerRequeteAjax(
             "/api/accueil",
             "GET",
@@ -26,7 +26,7 @@ async function actualiser() {
             liste_pokemons.append(carte);
         });
         
-    } catch (error) {
+    } catch (err) {
         if (err.name === "AbortError") {
                 console.log("Une requête Ajax a été annulée")
         } else {
@@ -37,7 +37,7 @@ async function actualiser() {
 }
 
 function initialisation(){
-    liste_pokemons = document.getElementById('liste-pokemon')
+    liste_pokemons = document.getElementById('liste-pokemon');
     setInterval(actualiser,5000);
 }
 

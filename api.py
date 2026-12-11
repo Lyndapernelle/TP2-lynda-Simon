@@ -53,14 +53,30 @@ def valider_courriel():
     return jsonify(existe)
 
 @bp_api.route('/accueil')
-def liste_carte_accueil():
+def lister_carte_accueil():
     pokemons = ''
     peut_faire_offre = False
     with bd.creer_connexion() as conn:
-        if 'courriel' not in session or session['courriel'] == 'invite@garneau.ca' :  
+        if ('courriel' in session and session["courriel"] != 'invite@garneau.ca') :  
             peut_faire_offre = True
-            pokemons = bd.accueil_invite(conn=conn)
-        else:
             pokemons = bd.affiche_carte_accueil(conn=conn,statut ='',id_collectionneur=session['id'])
+            
+        else:
+            pokemons = bd.accueil_invite(conn=conn)
+    return jsonify({"pokemon":pokemons,
+                    "peut_faire_offre":peut_faire_offre})
+
+@bp_api.route('/defiler')
+def lister_avec_page():
+    pokemons = ''
+    peut_faire_offre = False
+    page = request.args.get("page",type=int,default=1)
+    with bd.creer_connexion() as conn:
+        if ('courriel' in session and session["courriel"] != 'invite@garneau.ca') :  
+            peut_faire_offre = True
+            pokemons = bd.affiche_carte_accueil(conn=conn,statut ='',id_collectionneur=session['id'],page=page)
+        else:
+            pokemons = bd.accueil_invite(conn=conn,page=page)
+            
     return jsonify({"pokemon":pokemons,
                     "peut_faire_offre":peut_faire_offre})
