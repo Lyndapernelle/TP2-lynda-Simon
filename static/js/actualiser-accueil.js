@@ -25,6 +25,7 @@ async function actualiser() {
             const carte  = creerCarte(pokemon,resultat.peut_faire_offre);
             liste_pokemons.append(carte);
         });
+        page = 1;
         
     } catch (err) {
         if (err.name === "AbortError") {
