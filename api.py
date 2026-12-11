@@ -1,6 +1,6 @@
 
 from flask import Blueprint, jsonify, request, abort, render_template, session 
-
+from flask.logging import create_logger
 from asyncio import sleep
 from flask import Blueprint, jsonify, request,session
 from time import sleep
@@ -9,11 +9,13 @@ from werkzeug.exceptions import HTTPException
 import bd
 
 bp_api = Blueprint("api", __name__)
-
+logger = create_logger(bp_api)
 @bp_api.route('/recherche')
 def rechercher():
     peut_faire_offre = False
     nom_pokemon = request.args.get('nom_pokemon',default='').strip()
+    if nom_pokemon is None:
+        abort(400,'Paramètre nom_pokemon manquant')
     if(len(nom_pokemon)<2):
        return jsonify([])
     with bd.creer_connexion() as conn:
@@ -25,16 +27,13 @@ def rechercher():
     return jsonify({"pokemon":pokemons,
                     "peut_faire_offre":peut_faire_offre})
 
-@bp_api.errorhandler(HTTPException)
-def gerer_erreur_http(e):
-    return (
-        jsonify({"code": e.code, "nom": e.name, "description": e.description}),
-        e.code,
-    )
-
 @bp_api.route('/page_collection')
 def rechercheCollection():
+    if not'courriel' in  session or session["courriel"] == 'invite@garneau.ca' : 
+        abort(401,'Vous devez être connecté pour effectué cette opération')
     nom_carte = request.args.get('nom_carte', default='').strip()
+    if nom_carte is None:
+        abort(400,'Paramètre nom_carte manquant')
     if (len(nom_carte)<2):
         return jsonify({"cartes": []})
     with bd.creer_connexion() as conn:
@@ -44,8 +43,14 @@ def rechercheCollection():
 
 @bp_api.route('/creer_compte')
 def valider_courriel():
+    if not'courriel' in  session or session["courriel"] == 'invite@garneau.ca' :
+        abort(401,'Vous devez être connecté pour effectué cette opération')
+    elif session["courriel"] != 'admin@garneau.ca':
+        abort(403,'Vous ne pouvez pas effectruer cette opération')
     existe = False
     courriel = request.args.get('courriel',default='').strip()
+    if courriel is None:
+        abort(400,'Paramètre courriel manquant')
     with bd.creer_connexion() as conn:
         resultat = bd.trouver_courriel(conn=conn,courriel_utilisateur=courriel)
         if resultat is not None:
@@ -71,6 +76,7 @@ def lister_avec_page():
     pokemons = ''
     peut_faire_offre = False
     page = request.args.get("page",type=int,default=1)
+    
     with bd.creer_connexion() as conn:
         if ('courriel' in session and session["courriel"] != 'invite@garneau.ca') :  
             peut_faire_offre = True
@@ -80,3 +86,10 @@ def lister_avec_page():
             
     return jsonify({"pokemon":pokemons,
                     "peut_faire_offre":peut_faire_offre})
+
+@bp_api.app_errorhandler(400)
+@bp_api.app_errorhandler(401)
+@bp_api.app_errorhandler(403)
+@bp_api.app_errorhandler(404)
+def gerer_erreur(e):
+    return (jsonify({"code": e.code, "nom": e.name, "description": e.description}),e.code,)
