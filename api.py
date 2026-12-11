@@ -41,3 +41,13 @@ def rechercheCollection():
         pokemons = bd.collection_recherche(conn=conn, nom_carte=nom_carte,id_collectionneur=session['id'])       
         return jsonify({
             "cartes": pokemons})     
+
+@bp_api.route('/creer_compte')
+def valider_courriel():
+    existe = False
+    courriel = request.args.get('courriel',default='').strip()
+    with bd.creer_connexion() as conn:
+        resultat = bd.trouver_courriel(conn=conn,courriel_utilisateur=courriel)
+        if resultat is not None:
+            existe=True
+    return jsonify(existe)

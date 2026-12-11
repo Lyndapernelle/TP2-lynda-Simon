@@ -148,6 +148,7 @@ def rechercher_nom(conn, pNom,id_collectionneur):
         resultat = curseur.fetchall()
         return resultat 
 
+
 def collection_recherche(conn, nom_carte, id_collectionneur):
     with conn.get_curseur() as curseur: 
         try:      
