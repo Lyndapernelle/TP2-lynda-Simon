@@ -360,9 +360,9 @@ def creer_compte(conn,courriel,mdp_hash):
 def lister_utilisateur(conn):
     with conn.get_curseur() as curseur:
         try:
-            curseur.execute("SELECT * from collectionneurs ")
-            pokemon = curseur.fetchall()
-            return pokemon
+            curseur.execute("SELECT * from collectionneurs WHERE estactif = true")
+            utilisateur = curseur.fetchall()
+            return utilisateur
         except Exception :
             abort(500,"Le serveur a rencontré une erreur")
 
@@ -500,3 +500,15 @@ def ajouterOffre(conn, id_item, id_collectionneur, montant):
             )
         except Exception:
             abort(500,"Le serveur a rencontré une erreur")
+
+def desactiver_compte(conn,courriel):
+    try :
+        with conn.get_curseur() as curseur:
+            curseur.execute("UPDATE collectionneurs SET estactif = false "
+                "WHERE courriel = %(courriel)s ",
+                {
+                    'courriel': courriel
+                }
+            )
+    except Exception:
+        abort(500,"Le serveur a rencontré une erreur") 

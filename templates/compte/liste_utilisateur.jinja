@@ -1,26 +1,37 @@
 {% extends "_base.jinja" %}
 
+{% block scripts %}
+    <script defer="defer" src="/static/js/utils-ajax.js"></script>
+    <script defer="defer" src="/static/js/utilitaires.js"></script>
+    <script defer="defer" src="/static/js/supprimer_compte.js"></script>
+{% endblock %}
+
 {% block contenu %}
 
- {%if resultat|length == 0%}
-        <div class="text-center">
-            <img src="../static/image/iconeVide.png" alt= "Collection Vide" class="w-25"/>
-            <p class ="fs-2 fw-bold mt-3"> Aucun utilisateur 🥀</p>
-        </div>
-    {% else %}
-        <div class="d-flex flex-wrap gap-3 justify-content-center mt-5">
-            {%for ligne in resultat %}
-                <div class="card" style="width: 15rem;">
-                    <img src="../static/image/image_utilisateur.png" class="card-img-top" alt="Image Utilisateur">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ligne["courriel"]}}</h5>
-                    </div>
-                    <form method="GET" action="{{url_for('comptes.detail_utilisateur', courriel = ligne["courriel"])}}">
-                        <button type="submit" class="btn btn-primary m-3">Afficher les informations</button>
-                    </form>
+    <div class="d-flex flex-wrap gap-3 justify-content-center mt-5" id = "liste_utilisateur">
+        {%if resultat|length == 0%}
+                <div class="text-center">
+                    <img src="../static/image/iconeVide.png" alt= "Collection Vide" class="w-25"/>
+                    <p class ="fs-2 fw-bold mt-3"> Aucun utilisateur 🥀</p>
                 </div>
-            {%endfor%}
-        </div>
-    {% endif %}
-
+            {% else %}
+                
+                    {%for ligne in resultat %}
+                        <div class="card" style="width: 15rem;">
+                            <img src="../static/image/image_utilisateur.png" class="card-img-top" alt="Image Utilisateur">
+                            <div class="card-body">
+                                <h5 class="card-title" >{{ligne["courriel"]}}</h5>
+                            </div>
+                            <div class="d-flex justify-content-center gap-3 mb-2">
+                                <form method="GET" action="{{url_for('comptes.detail_utilisateur', courriel = ligne["courriel"])}}">
+                                    <button type="submit" class="btn btn-primary mx-2">Détails</button>     
+                                </form>
+                                {% if session["courriel"] == 'admin@garneau.ca' and ligne["courriel"] != 'admin@garneau.ca' %}
+                                    <button type="button" class="btn btn-primary mx-2 btn-supprimer"  data-courriel="{{ ligne['courriel'] }}">Supprimer</button>
+                                {%endif%}
+                            </div>
+                        </div>
+                    {%endfor%}
+            {% endif %}
+    </div>
 {% endblock %}

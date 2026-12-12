@@ -66,6 +66,8 @@ CREATE TABLE `offres` (
   CONSTRAINT `fk_offres_collectionneur` FOREIGN KEY (`id_collectionneur`) REFERENCES `collectionneurs` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
+ALTER TABLE `collectionneurs` ADD COLUMN `estactif` BOOLEAN NOT NULL DEFAULT TRUE;
+
 INSERT INTO collectionneurs (courriel, mot_de_passe, credit) 
 VALUES 
     ('invite@garneau.ca',

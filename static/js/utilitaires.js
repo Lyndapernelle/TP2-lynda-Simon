@@ -79,3 +79,41 @@ function afficher_erreur(messsage){
     return div;
 
 }
+
+function creerUtilisateur(utilisateur,estAdmin) {
+    const carte = document.createElement("div");
+    carte.className = "card";
+    carte.style.width = "15rem";
+
+    const img = document.createElement("img");
+    img.src = "../static/image/image_utilisateur.png";
+    img.className = "card-img-top";
+    img.alt = "Image utilisteur";
+    carte.append(img);
+
+    const corps = document.createElement("div");
+    corps.className = "card-body";
+    const titre = document.createElement("h5");
+    titre.className = "card-title";
+    titre.textContent = utilisateur.courriel;
+    corps.append(titre);
+    carte.append(corps);
+
+    const actions = document.createElement("div");
+    actions.className = "d-flex justify-content-center gap-3 mb-3";
+
+    const bouton = creerBouton("Détails", `/compte/liste_utilisateur/${utilisateur.courriel}`);
+    bouton.className = "btn btn-primary";
+    actions.append(bouton);
+
+    if (estAdmin && utilisateur.courriel !== "admin@garneau.ca") {
+        const supprimer = document.createElement("button");
+        supprimer.type = "button";
+        supprimer.textContent = "Supprimer";
+        supprimer.className = "btn btn-primary btn-supprimer";
+        supprimer.dataset.courriel = utilisateur.courriel;
+        actions.append(supprimer);
+    }
+    carte.append(actions);
+    return carte;
+}

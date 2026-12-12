@@ -12,7 +12,7 @@ bp_api = Blueprint("api", __name__)
 def rechercher():
     peut_faire_offre = False
     nom_pokemon = request.args.get('nom_pokemon',default='').strip()
-    if nom_pokemon is None:
+    if not nom_pokemon :
         abort(400,'Paramètre nom_pokemon manquant')
     if(len(nom_pokemon)<2):
        return jsonify([])
@@ -47,7 +47,7 @@ def valider_courriel():
         abort(403,'Vous ne pouvez pas effectruer cette opération')
     existe = False
     courriel = request.args.get('courriel',default='').strip()
-    if courriel is None:
+    if not courriel:
         abort(400,'Paramètre courriel manquant')
     with bd.creer_connexion() as conn:
         resultat = bd.trouver_courriel(conn=conn,courriel_utilisateur=courriel)
@@ -85,6 +85,25 @@ def lister_avec_page():
             
     return jsonify({"pokemon":pokemons,
                     "peut_faire_offre":peut_faire_offre})
+
+@bp_api.route('/collectionneur',methods=['POST'])
+def supprimer_compte():
+    utilisateurs = []
+    estAdmin = False
+    if not'courriel' in  session or session["courriel"] == 'invite@garneau.ca' :
+        abort(401,'Vous devez être connecté pour effectué cette opération')
+    elif session["courriel"] != 'admin@garneau.ca':
+        abort(403,'Vous ne pouvez pas effectruer cette opération')
+    estAdmin = True
+    courriel = request.form.get('courriel',default='').strip()
+    if not courriel:
+        abort(400,'Paramètre courriel manquant')
+    with bd.creer_connexion() as conn:
+        bd.desactiver_compte(conn=conn,courriel=courriel)
+        utilisateurs =  bd.lister_utilisateur(conn=conn)
+    return jsonify({'utilisateurs': utilisateurs,
+                    'estAdmin' : estAdmin})
+
 
 @bp_api.app_errorhandler(400)
 @bp_api.app_errorhandler(401)
