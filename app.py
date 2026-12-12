@@ -30,6 +30,7 @@ app.register_blueprint(bp_api, url_prefix="/api")
 def index():   
     if 'courriel' not in session or session['courriel'] == 'invite@garneau.ca' :    
         flash('Veuillez vous connecter pour avoir accès à toutes les fonctionnalités.','erreur')
+        app.logger.info("Affichage de la page d'accueil en mode invité")
         session['courriel'] = 'invite@garneau.ca'
         session['id'] = 1
         with bd.creer_connexion() as conn:
@@ -39,15 +40,18 @@ def index():
         session.permanent = True
         statut = request.args.get('statut', default='').strip()
         if statut not in ('', 'disponible', 'recherchée'):
+            app.logger.warning(f"le statut sélectionné dans l'accueil par {session['courriel']} est invalide ")
             abort(400, "statut invalide")
         with bd.creer_connexion() as conn:
             pokemon = bd.affiche_carte_accueil(conn=conn,statut =statut,id_collectionneur=session['id'])
+            app.logger.info(f" filtre par statut {statut} pour {session['courriel']} réussis")
         return render_template("menu/index.jinja", lesPokemons = pokemon, statut= statut)
    
 
 @app.route('/Deconnecter')
 def detruire_session():
     session.clear()
+    app.logger.info(f"Déconnexion à {session['courriel']} Réussie ")
     flash('Déconnexion du compte effectué avec succes','succes')
     return redirect('/', code=303)
     

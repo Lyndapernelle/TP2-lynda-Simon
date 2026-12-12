@@ -36,15 +36,19 @@ def connexion():
             if (not courriel_utilisateur):
                 valide_courriel = True
                 message_courriel_vide = "Veuillez entrer un courriel"
+                current_app.logger.warning(f'Courriel vide lors de la connexion à {courriel_utilisateur}')
             elif (not courriel_regex.match(courriel_utilisateur)):
                     valide_courriel = True
                     message_courriel_regex = 'Le courriel doit ressembler à ceci : nom@domaine.com'
+                    current_app.logger.warning(f'Courriel inavlide lors de la connexion à {courriel_utilisateur}')
             if (not mdp_clair):
                 valide_mdp = True
                 message_mdp_vide = "Veuillez entrer un mot de passe"  
+                current_app.logger.warning(f'mot de passe vide lors de la connexion à {courriel_utilisateur}')
             elif (not mdp_regex.match(mdp_clair)):
                 valide_mdp = True
                 message_mdp_regex = "Ce mot de passe de correspond pas à nos exigences"
+                current_app.logger.warning(f'Le mot de passe est invalide pour la connexion à {courriel_utilisateur}')
             return render_template('compte/connexion.jinja', erreur_mdp = valide_mdp, erreur_courriel = valide_courriel, 
                                     courriel = courriel_utilisateur, msg_inexistant = msg_compte_inexistant,
                                     msg_courriel_vide = message_courriel_vide, msg_mdp_vide = message_mdp_vide,
@@ -55,13 +59,15 @@ def connexion():
             try:
                 with bd.creer_connexion() as conn:
                     info = bd.trouver_utilisateur(conn = conn, courriel = courriel_utilisateur, mdp_hash = mdp_hash)
-            except Exception:
+            except Exception as e:
                 flash('Le recherche de compte à échoué','erreur')
+                current_app.logger.error(f"Impossible de trouver l'utilisateur {courriel_utilisateur} : {e}")
                 abort(500,"Le serveur a rencontré une erreur")
             if (info is None):
                 valide_mdp = True
                 valide_courriel = True
                 msg_compte_inexistant = 'Le courriel ou le mot de passe est incorrect, veuillez réessayer'
+                current_app.logger.error(f'Échec de la connexion pour {courriel_utilisateur} ')
                 return render_template('compte/connexion.jinja', erreur_mdp = valide_mdp, erreur_courriel = valide_courriel, 
                                         courriel = courriel_utilisateur, msg_inexistant = msg_compte_inexistant,
                                         msg_courriel_vide = message_courriel_vide, msg_mdp_vide = message_mdp_vide,
@@ -70,6 +76,7 @@ def connexion():
             else:
                 session['courriel'] = courriel_utilisateur
                 session['id'] = info['id']
+                current_app.logger.info(f'Connexion à {courriel_utilisateur} Réeussis')
                 flash('Connexion au compte effectué avec succès','succes')
                 return redirect("/", code=303)              
              
