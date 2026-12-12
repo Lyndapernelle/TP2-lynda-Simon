@@ -50,8 +50,9 @@ def index():
 
 @app.route('/Deconnecter')
 def detruire_session():
+    courriel  = session['courriel']
     session.clear()
-    app.logger.info(f"Déconnexion à {session['courriel']} Réussie ")
+    app.logger.info(f"Déconnexion à {courriel} Réussie ")
     flash('Déconnexion du compte effectué avec succes','succes')
     return redirect('/', code=303)
     
