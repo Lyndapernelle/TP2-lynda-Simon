@@ -511,4 +511,32 @@ def desactiver_compte(conn,courriel):
                 }
             )
     except Exception:
-        abort(500,"Le serveur a rencontré une erreur") 
+        abort(500,"Le serveur a rencontré une erreur")
+
+def  desactiver_carte(conn, id_carte , id_collectionneur):
+    with conn.get_curseur() as curseur:
+        try:
+            curseur.execute("UPDATE collection_items "
+            "SET status = 'inactif' "                 
+            "WHERE id = %(id_pokemon)s "
+            "AND id_collectionneur = %(id_utilisateur)s",          
+            {
+                'id_utilisateur' : id_collectionneur,
+                'id_pokemon' : id_carte
+            }
+            )
+        except Exception as erreur:
+            print(erreur)
+            raise
+            abort(500,"Le serveur a rencontré une erreur")
+
+
+def lister_carte_collection(conn):
+    with conn.get_curseur() as curseur:
+        try:
+            curseur.execute("SELECT * from collection_items WHERE status = 'actif' ")
+            cartes = curseur.fetchall()
+            return cartes
+        except Exception :
+            abort(500,"Le serveur a rencontré une erreur")
+

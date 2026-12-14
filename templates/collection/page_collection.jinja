@@ -3,6 +3,7 @@
 {% block scripts %}
     <script defer="defer" src="/static/js/utils-ajax.js"></script>
     <script defer="defer" src="/static/js/recherche-collection.js"></script>
+    <script defer="defer" src="/static/js/supprimer-carte.js"></script>
 {% endblock %}
 
 {% block contenu %}
@@ -15,7 +16,7 @@
             </div>
         </form>
     </div>
-    <div class="d-flex flex-wrap gap-3 justify-content-center mt-5" id="liste-carte">
+    <div class="d-flex flex-wrap gap-3 justify-content-center mt-5" id="liste_carte">
         {%if lesPokemons|length == 0%}
             <div class="text-center">
                 <img src="../static/image/iconeVide.png" alt= "Collection Vide" class="w-25"/>
@@ -49,9 +50,12 @@
                             <li class="list-group-item"> Status : {{ ligne["status"] }} </li>
                         {% endif %}
                         <li class="list-group-item text-center">
+                        <div class="d-flex gap-2">
                             <form method="GET" action="{{ url_for('collection.afficher_detail',coll_id = ligne["id"]) }}">
                                 <button type="submit" class="btn btn-primary mt-1 mb-1">Afficher les détails</button>
                             </form>
+                            <button data-id-carte="{{ ligne['id']}}" type="button" class="btn btn-primary mt-1 mb-1 btn-supprimer">Supprimer la carte</button>             
+                        </div>                         
                         </li>
                     </ul>
                 </div>

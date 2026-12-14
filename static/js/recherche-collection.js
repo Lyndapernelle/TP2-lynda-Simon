@@ -139,7 +139,7 @@ async function rechercher_collection(){
 }
 
 function initialisation_collection() {
-  liste_carte = document.getElementById('liste-carte')
+  liste_carte = document.getElementById('liste_carte')
   contenuInitialCollection = liste_carte.innerHTML;
   nom_carte = document.getElementById('nom_carte');
 

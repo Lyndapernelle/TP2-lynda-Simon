@@ -117,3 +117,80 @@ function creerUtilisateur(utilisateur,estAdmin) {
     carte.append(actions);
     return carte;
 }
+
+function creerCarteSuppression(p) {
+    const carte = document.createElement("div");
+    carte.className = "card";
+    carte.style.width = "15rem";
+
+    const img = document.createElement("img");
+    img.src = p.photo;
+    img.className = "card-img-top p-2";
+    img.alt = "Image Pokemon";
+    carte.append(img);
+
+    const corps = document.createElement("div");
+    corps.className = "card-body p-4";
+
+    const titre = document.createElement("h5");
+    titre.className = "card-title";
+    titre.textContent = p.name;
+
+    corps.append(titre);
+    carte.append(corps);
+
+    const liste = document.createElement("ul");
+    liste.className = "list-group list-group-flush";
+
+    function ajouterInformation(texte) {
+        const li = document.createElement("li");
+        li.className = "list-group-item";
+        li.textContent = texte;
+        liste.append(li);
+    }
+
+    if (p.types != null)
+        ajouterInformation("Type : " + p.types.replace(/[\[\]']/g, ""));
+
+    if (p.set_num != null)
+        ajouterInformation("Valeur : " + p.set_num);
+
+    if (p.rarity != null)
+        ajouterInformation("Rareté : " + p.rarity);
+
+    if (p.condition != null)
+        ajouterInformation("Condition : " + p.condition);
+
+    if (p.cost != null)
+        ajouterInformation("Coût : " + p.cost);
+
+    if (p.status != null)
+        ajouterInformation("Status : " + p.status);
+
+    const ligneBoutons = document.createElement("li");
+    ligneBoutons.className = "list-group-item text-center";
+
+    const boutons = document.createElement("div");
+    boutons.className = "d-flex gap-2";
+
+    const details = document.createElement("a");
+    details.href = `/collection/detail/${p.id}`;
+    details.className = "btn btn-primary mt-1 mb-1";
+    details.textContent = "Afficher les détails";
+
+    const supprimer = document.createElement("button");
+    supprimer.type = "button";
+    supprimer.className = "btn btn-primary mt-1 mb-1 btn-supprimer";
+    supprimer.dataset.idCarte = p.id;
+    supprimer.textContent = "Supprimer la carte";
+
+    boutons.append(details);
+    boutons.append(supprimer);
+
+    ligneBoutons.append(boutons);
+    liste.append(ligneBoutons);
+
+    carte.append(liste);
+
+    return carte;
+}

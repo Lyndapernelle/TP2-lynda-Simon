@@ -25,20 +25,6 @@ def rechercher():
     return jsonify({"pokemon":pokemons,
                     "peut_faire_offre":peut_faire_offre})
 
-@bp_api.route('/page_collection')
-def rechercheCollection():
-    if not'courriel' in  session or session["courriel"] == 'invite@garneau.ca' : 
-        abort(401,'Vous devez être connecté pour effectué cette opération')
-    nom_carte = request.args.get('nom_carte', default='').strip()
-    if nom_carte is None:
-        abort(400,'Paramètre nom_carte manquant')
-    if (len(nom_carte)<2):
-        return jsonify({"cartes": []})
-    with bd.creer_connexion() as conn:
-        pokemons = bd.collection_recherche(conn=conn, nom_carte=nom_carte,id_collectionneur=session['id'])       
-        return jsonify({
-            "cartes": pokemons})     
-
 @bp_api.route('/creer_compte')
 def valider_courriel():
     if not'courriel' in  session or session["courriel"] == 'invite@garneau.ca' :
@@ -104,7 +90,34 @@ def supprimer_compte():
     return jsonify({'utilisateurs': utilisateurs,
                     'estAdmin' : estAdmin})
 
+@bp_api.route('/page_collection')
+def rechercheCollection():
+    if not'courriel' in  session or session["courriel"] == 'invite@garneau.ca' : 
+        abort(401,'Vous devez être connecté pour effectué cette opération')
+    nom_carte = request.args.get('nom_carte', default='').strip()
+    if nom_carte is None:
+        abort(400,'Paramètre nom_carte manquant')
+    if (len(nom_carte)<2):
+        return jsonify({"cartes": []})
+    with bd.creer_connexion() as conn:
+        pokemons = bd.collection_recherche(conn=conn, nom_carte=nom_carte,id_collectionneur=session['id'])       
+        return jsonify({
+            "cartes": pokemons})  
 
+@bp_api.route('/supprimer_carte', methods=["POST"]) 
+def supprimer_carte():
+    if not 'courriel' in session or session["courriel"] == 'invite@garneau.ca' : 
+        abort(401,'Vous devez être connecté pour effectué cette opération')
+    id_carte = request.form.get('id_carte', default='').strip()
+    if not id_carte:
+        abort(400,'Paramètre id_carte manquant')
+    with bd.creer_connexion() as conn: 
+        bd.desactiver_carte(conn=conn, id_carte=id_carte, id_collectionneur=session['id'])
+        cartes = bd.lister_carte_collection(conn=conn)
+        return jsonify({
+            'cartes': cartes
+        })
+    
 @bp_api.app_errorhandler(400)
 @bp_api.app_errorhandler(401)
 @bp_api.app_errorhandler(403)
