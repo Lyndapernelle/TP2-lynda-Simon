@@ -222,6 +222,7 @@ def collection_recherche(conn, nom_carte, id_collectionneur):
                 "JOIN pokemon_card pc ON pc.id = ci.card_id "
                 "WHERE c.id = %(id)s "
                 "AND pc.name LIKE %(carte)s "
+                "AND ci.status = 'actif'"
                 "ORDER BY ci.added_date DESC",
                 {
                     'id': id_collectionneur,
