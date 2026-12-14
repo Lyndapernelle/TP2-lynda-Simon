@@ -151,7 +151,8 @@ def affiche_carte_collection(conn,id_collectionneur):
             "SELECT ci.id, ci.card_id, ci.`condition`, ci.cost, ci.status, ci.photo, pc.name, pc.set_num, pc.types, pc.rarity "
             "FROM collection_items ci "
             "JOIN pokemon_card pc ON pc.id = ci.card_id "
-            "WHERE ci.id_collectionneur = %(id_collectionneur)s "
+            "WHERE ci.id_collectionneur = %(id_collectionneur)s " 
+            "AND ci.status = 'actif'"
             "ORDER BY ci.added_date DESC",
             {
                 'id_collectionneur': id_collectionneur
@@ -290,16 +291,16 @@ def selectionner(conn, id_coll):
 
 def selectionner_carte(conn,id_carte):
     try:
-            with conn.get_curseur() as curseur:
-                curseur.execute("select id, name, set_num, types, supertype ,rarity "
-                    "from  pokemon_card "
-                    "where id = %(id_carte)s ",
-                    {
-                        'id_carte': id_carte
-                    }
-                )
-                resultat = curseur.fetchone()
-                return resultat
+        with conn.get_curseur() as curseur:
+            curseur.execute("select id, name, set_num, types, supertype ,rarity "
+                "from  pokemon_card "
+                "where id = %(id_carte)s ",
+                {
+                    'id_carte': id_carte
+                }
+            )
+            resultat = curseur.fetchone()
+            return resultat
     except Exception:
         abort(500, "Le serveur a rencontré une erreur")
 
@@ -525,18 +526,20 @@ def  desactiver_carte(conn, id_carte , id_collectionneur):
                 'id_pokemon' : id_carte
             }
             )
-        except Exception as erreur:
-            print(erreur)
-            raise
+        except Exception:
             abort(500,"Le serveur a rencontré une erreur")
 
 
-def lister_carte_collection(conn):
+def lister_carte_collection(conn, id_collectionneur):
     with conn.get_curseur() as curseur:
         try:
-            curseur.execute("SELECT * from collection_items WHERE status = 'actif' ")
-            cartes = curseur.fetchall()
-            return cartes
+            curseur.execute("SELECT * from collection_items " 
+            "WHERE status = 'actif' " 
+            "AND id_collectionneur = %(id_collectionneur)s", 
+            {
+                'id_collectionneur': id_collectionneur
+            })
+            return curseur.fetchall()
         except Exception :
             abort(500,"Le serveur a rencontré une erreur")
 

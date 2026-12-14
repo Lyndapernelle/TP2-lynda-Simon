@@ -112,8 +112,8 @@ def supprimer_carte():
     if not id_carte:
         abort(400,'Paramètre id_carte manquant')
     with bd.creer_connexion() as conn: 
-        bd.desactiver_carte(conn=conn, id_carte=id_carte, id_collectionneur=session['id'])
-        cartes = bd.lister_carte_collection(conn=conn)
+        bd.desactiver_carte(conn=conn, id_carte=id_carte, id_collectionneur= session['id'])
+        cartes = bd.lister_carte_collection(conn=conn, id_collectionneur = session['id'])
         return jsonify({
             'cartes': cartes
         })
