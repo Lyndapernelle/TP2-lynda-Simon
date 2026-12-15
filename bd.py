@@ -136,7 +136,7 @@ def get_offset(page):
     if page == 1:
         return 0
     else:
-        return 3 + 3 *page
+        return 3 *page
 
 def get_limite(page):
     if page == 1:
