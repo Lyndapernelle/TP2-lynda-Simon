@@ -228,9 +228,9 @@ def ajout_offre(id_item):
                 abort(404, "La carte n'existe pas") 
             return render_template("collection/ajout_offre.jinja", titre="Ajouter une offre", lePokemon = resultat)    
     if request.method == "POST":
-        prix_offert = request.form.get("prix", type=int)
+        prix_offert = request.form.get("offre", type=int)
         if not (prix_offert >= 0):
-            current_app.logger.warning(f"Pirx offert invalide lors de l'ajout d'une offre par {session['courriel']}")
+            current_app.logger.warning(f"Prix offert invalide lors de l'ajout d'une offre par {session['courriel']}")
             return render_template("collection/ajout_offre.jinja", prix_offert = prix_offert, error = True,lePokemon=carte)
         try:
             with bd.creer_connexion() as conn:

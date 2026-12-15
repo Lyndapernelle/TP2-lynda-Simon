@@ -152,7 +152,7 @@ def affiche_carte_collection(conn,id_collectionneur):
             "FROM collection_items ci "
             "JOIN pokemon_card pc ON pc.id = ci.card_id "
             "WHERE ci.id_collectionneur = %(id_collectionneur)s " 
-            "AND ci.status = 'actif'"
+            "AND ci.status != 'inactif'"
             "ORDER BY ci.added_date DESC",
             {
                 'id_collectionneur': id_collectionneur

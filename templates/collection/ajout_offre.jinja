@@ -1,34 +1,49 @@
 {% extends "_base.jinja" %}
- 
+{% block scripts %}
+    <script defer src="/static/js/validation-montant-offre.js"></script>
+    <script defer="defer" src="/static/js/utils-ajax.js"></script>
+{% endblock %}
 {% block contenu %}
-    <div class="row justify-content-center  container mt-5">
+    <div class="row justify-content-center container mt-5">
         <div class="col-md-7">
             <img src="{{lePokemon['photo']}}" class="w-75" alt="Image du pokemon">
         </div>
         <div class="col-md-5">
             <div class="d-flex align-items-center fs-3">
-                <ul class="list-group mt-3">   
-                    <li class="list-group-item"><strong>Nom du pokemon :</strong> {{lePokemon['name']}} </li>
-                    <li class="list-group-item"><strong>Coût de base :</strong> {{lePokemon['cost']}} </li>
-                    <li class="list-group-item"><strong>Propriétaire :</strong> {{lePokemon['courriel']}} </li>
-                    <li class="list-group-item"><strong>Statut :</strong>
-                        <span class="badge bg-{% if lePokemon[3] == "disponible" %}success{% else %}warning{% endif %}">
-                        {{ lePokemon['status'] }}
+                <ul class="list-group mt-3">
+                    <li class="list-group-item">
+                        <strong>Nom du pokemon :</strong> {{lePokemon['name']}}
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Coût de base :</strong> {{lePokemon['cost']}}
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Propriétaire :</strong> {{lePokemon['courriel']}}
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Statut :</strong>
+                        <span class="badge bg-{% if lePokemon[3] == 'disponible' %}success{% else %}warning{% endif %}">
+                            {{lePokemon['status']}}
                         </span>
                     </li>
                     {% if lePokemon['status'] == 'disponible' %}
-                        <li class="list-group-item">
-                            <form method="POST" class="mt-3" action="{{url_for('collection.ajout_offre',id_item=lePokemon['id'])}}">
-                                <label>Prix offer : </label>
-                                <input type="number" name="prix" placeholder="Entrez un montant..." class="{% if error %}is-invalid{% endif %}" value="{{prix_offert}}"/>              
-                                <button type="submit" class="btn btn-primary">Mettre un offre</button> 
-                            </form>  
-                        </li>  
-                    {% endif%}
-                        
+                        <form method="POST" id="form_offre">
+                            <label for="prix_offert">Prix de votre offre :</label>
+                            <div class="mb-3">
+                                <input type="number" id="prix_offert" name="offre" min="0" placeholder="Entrez un montant..." class="{% if error %}is-invalid{% endif %}" required>
+                                {% if error %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endif %}
+                                <input type="hidden" id="id_carte" name="id_carte" value="{{ lePokemon['id'] }} class="form-control">
+
+                                <button class="btn btn-primary" type="submit"><i class="bi bi-tag-fill me-2">Mettre une offre</i></button>
+                            </div>
+                        </form>
+
+                        <div id="message_erreur"></div>
+                    {% endif %}
                 </ul>
             </div>
-           
         </div>
     </div>
 {% endblock %}

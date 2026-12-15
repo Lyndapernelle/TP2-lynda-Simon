@@ -117,7 +117,49 @@ def supprimer_carte():
         return jsonify({
             'cartes': cartes
         })
-    
+
+@bp_api.route('/valider_offre', methods=["POST"])
+def validation_offre():
+    offre = request.form.get('offre', type=int)
+    id_carte = request.form.get('id_carte', type=int)
+    if not'courriel' in  session or session["courriel"] == 'invite@garneau.ca' :
+        abort(401,'Vous devez être connecté pour effectué cette opération')    
+    if id_carte is None:
+        return jsonify({
+            'verification': False,
+            'message': "La carte doit exister dans la collection"
+        })
+    if offre is None:
+       return jsonify({
+           'verification': False,
+           'message': "Le montant de l'offre est obligatoire"
+       })
+    if offre < 0:
+        return jsonify({
+            'verification': False,
+            'message': "L'offre doît être supérieur à 0"
+        })
+    try:
+
+        with bd.creer_connexion() as conn:
+            credits = bd.obtenir_credit(conn=conn, courriel=session['courriel'])
+        if credits < offre :
+            return jsonify({
+                'verification' : False,
+                'message' : "L'utilisateur doit avoir assez de fond"
+            })
+    except Exception:
+        abort(500,"Le serveur a rencontré une erreur") 
+    else:
+        with bd.creer_connexion() as conn:
+            bd.ajouterOffre(conn=conn, id_item=id_carte, id_collectionneur= session['id'], montant= offre)
+        return jsonify({
+            'verification' : True,
+            'message' : ""
+        })
+
+
+
 @bp_api.app_errorhandler(400)
 @bp_api.app_errorhandler(401)
 @bp_api.app_errorhandler(403)
