@@ -91,18 +91,28 @@ def supprimer_compte():
                     'estAdmin' : estAdmin})
 
 @bp_api.route('/page_collection')
-def rechercheCollection():
+def recherche_collection():
     if not'courriel' in  session or session["courriel"] == 'invite@garneau.ca' : 
         abort(401,'Vous devez être connecté pour effectué cette opération')
+
     nom_carte = request.args.get('nom_carte', default='').strip()
-    if nom_carte is None:
-        abort(400,'Paramètre nom_carte manquant')
-    if (len(nom_carte)<2):
-        return jsonify({"cartes": []})
-    with bd.creer_connexion() as conn:
-        pokemons = bd.collection_recherche(conn=conn, nom_carte=nom_carte,id_collectionneur=session['id'])       
+    page = request.args.get('page', default=1, type=int)
+
+    if page < 1:
+        abort(400, 'Numéro de page invalide')
+    limite = 10
+    debut = (page - 1) * limite    
+    if len(nom_carte) < 2:
         return jsonify({
-            "cartes": pokemons})  
+            "cartes": [],
+            "peut_changer": False
+        })    
+    with bd.creer_connexion() as conn:
+        pokemons = bd.collection_recherche(conn=conn, nom_carte=nom_carte,id_collectionneur=session['id'])    
+        cartes = pokemons[debut:debut + limite]   
+        return jsonify({
+            "cartes": cartes,
+            "peut_charger": len(pokemons) > debut + limite})  
 
 @bp_api.route('/supprimer_carte', methods=["POST"]) 
 def supprimer_carte():
@@ -132,7 +142,7 @@ def validation_offre():
     if offre is None:
        return jsonify({
            'verification': False,
-           'message': "Le montant de l'offre est obligatoire"
+           'message': "Le montant de de l'offre est invalide"
        })
     if offre < 0:
         return jsonify({

@@ -2,8 +2,8 @@
 
 let nom_carte = null;
 let contenuInitialCollection = null;
-let controleur = null;
-let liste_carte = null;
+let controleur_collection_1 = null;
+let liste_carte_collection1 = null;
 
 function gererClickFenetreCollection(evenement){
     const clickDansInput = nom_carte.contains(evenement.target);
@@ -85,16 +85,17 @@ function creerCarte(p) {
 async function rechercher_collection(){
     const aChercher = nom_carte.value.trim();
 
-    if (controleur != null) 
-        controleur.abort();     
+    if (controleur_collection_1 != null) 
+        controleur_collection_1.abort();     
     if (aChercher.length <3){
-        controleur = null;
-        liste_carte.innerHTML = contenuInitialCollection;
+        controleur_collection_1 = null;
+        liste_carte_collection1.innerHTML = contenuInitialCollection;
         return;
     }
 
-    const nouvControleur = new AbortController();
-    controleur = nouvControleur;
+    
+    const nouvControleur_collection = new AbortController();
+    controleur_collection_1 = nouvControleur_collection;
     
     const parametres = {
         "nom_carte": aChercher
@@ -105,20 +106,23 @@ async function rechercher_collection(){
             "/api/page_collection",
             "GET",
             parametres,
-            nouvControleur     
+            nouvControleur_collection     
         );
+
+        if (len(nom_carte)<2)
+            return [];
         
-        liste_carte.innerHTML = "";
+        liste_carte_collection1.innerHTML = "";
 
         if (resultats.cartes.length === 0){
             const message='Aucun résultat  🥀';
             const div = afficher_erreurCollection(message); 
-            liste_carte.append(div);
+            liste_carte_collection1.append(div);
         }
         else{
             resultats.cartes.forEach(pokemon => {
                 const carte = creerCarte(pokemon);
-                liste_carte.append(carte);
+                liste_carte_collection1.append(carte);
             });
         }
     }
@@ -129,18 +133,18 @@ async function rechercher_collection(){
         } else {
             console.error("Erreur lors d'une requête Ajax");
             console.error(err);
-            liste_carte.textContent = "Erreur lors de la requête. Veuillez réessayer."
+            liste_carte_collection1.textContent = "Erreur lors de la requête. Veuillez réessayer."
         }
     } 
     finally{
-        if (controleur === nouvControleur)
-            controleur = null;
+        if (controleur_collection_1 === nouvControleur_collection)
+            controleur_collection_1 = null;
     }
 }
 
 function initialisation_collection() {
-  liste_carte = document.getElementById('liste_carte')
-  contenuInitialCollection = liste_carte.innerHTML;
+  liste_carte_collection1 = document.getElementById('liste_carte')
+  contenuInitialCollection = liste_carte_collection1.innerHTML;
   nom_carte = document.getElementById('nom_carte');
 
   document.getElementById("nom_carte").addEventListener("input", rechercher_collection);

@@ -14,7 +14,7 @@ async function supprimerCarte(asupprimer) {
         return;
 
     try{
-        const controleur = new AbortController();
+        const controleur_carte = new AbortController();
 
         const parametres = {
             "id_carte" : asupprimer,
@@ -23,7 +23,7 @@ async function supprimerCarte(asupprimer) {
             "/api/supprimer_carte",
             "POST",
             parametres,
-            controleur
+            controleur_carte
         )
         liste_carte_supression.textContent = "";
         if (resultat.cartes.length === 0) {

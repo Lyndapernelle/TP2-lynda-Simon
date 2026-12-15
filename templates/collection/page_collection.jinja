@@ -4,13 +4,14 @@
     <script defer="defer" src="/static/js/utils-ajax.js"></script>
     <script defer="defer" src="/static/js/recherche-collection.js"></script>
     <script defer="defer" src="/static/js/supprimer-carte.js"></script>
+    <script defer="defer" src="/static/js/defilement-collection.js"></script>
 {% endblock %}
 
 {% block contenu %}
     <div class="row align-items-center justify-content-center mt-4">
         <form class="d-flex justify-content-center mt-4 col-md-4 align-items-center position-relative" method='GET' id='form_recherche_collection'>
             <label class="form-label me-3" for="nom_carte">Rechercher une carte: </label>
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 position-relative">
                 <input id="nom_carte" name="nom_carte" class="form-control" placeholder="Rechercher une carte...">
                 <p class="text-danger" id="msg_erreur_carte"></p>
             </div>
@@ -24,7 +25,7 @@
                 <p class="fs-5 mt-4">Ajouter des cartes pour démarrer votre collection </p>
             </div>
         {% else %}
-            {% for ligne in lesPokemons %}
+            {% for ligne in lesPokemons[:10] %}
                 <div class="card" style="width: 15rem;">
                     <img src="{{ligne['photo']}}" class="card-img-top p-2" alt="Image Pokemon">
                     <div class="card-body p-4">

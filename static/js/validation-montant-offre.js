@@ -4,7 +4,7 @@ let prix_offert = null;
 let id_carte = null;
 let div_erreur = null;
 let formulaire_offre = null;
-let controleur = null;
+let controleur_offre = null;
 
 async function valider_offre(event) {
     if (event) {
@@ -13,8 +13,8 @@ async function valider_offre(event) {
     const offre = prix_offert.value;
     const carte = id_carte.value;
 
-    if (controleur != null) {
-        controleur.abort();
+    if (controleur_offre != null) {
+        controleur_offre.abort();
     }
 
     if (offre.trim() === "" || isNaN(offre) || Number(offre) < 0){
@@ -22,7 +22,7 @@ async function valider_offre(event) {
         return;
     }
     try {
-        controleur = new AbortController()
+        controleur_offre = new AbortController()
         const parametres = {
             "offre" : offre,
             "id_carte": carte
@@ -31,7 +31,7 @@ async function valider_offre(event) {
             "/api/valider_offre",
             "POST",
             parametres,
-            controleur
+            controleur_offre
         )
         if (resultat.verification === false) {
             afficher_message(resultat.message, false);
