@@ -152,7 +152,7 @@ def affiche_carte_collection(conn,id_collectionneur):
             "FROM collection_items ci "
             "JOIN pokemon_card pc ON pc.id = ci.card_id "
             "WHERE ci.id_collectionneur = %(id_collectionneur)s " 
-            "AND ci.status != 'inactif'"
+            "AND ci.status != 'inactif' "
             "ORDER BY ci.added_date DESC",
             {
                 'id_collectionneur': id_collectionneur
@@ -222,7 +222,7 @@ def collection_recherche(conn, nom_carte, id_collectionneur):
                 "JOIN pokemon_card pc ON pc.id = ci.card_id "
                 "WHERE c.id = %(id)s "
                 "AND pc.name LIKE %(carte)s "
-                "AND ci.status = 'actif' "
+                "AND ci.status != 'inactif' "
                 "ORDER BY ci.added_date DESC",
                 {
                     'id': id_collectionneur,
@@ -535,7 +535,7 @@ def lister_carte_collection(conn, id_collectionneur):
     with conn.get_curseur() as curseur:
         try:
             curseur.execute("SELECT * from collection_items " 
-            "WHERE status = 'actif' " 
+            "AND ci.status != 'inactif' " 
             "AND id_collectionneur = %(id_collectionneur)s", 
             {
                 'id_collectionneur': id_collectionneur
